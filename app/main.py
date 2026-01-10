@@ -24,4 +24,11 @@ app.include_router(user.router)
 app.include_router(post.router)
 app.include_router(vote.router)
 
-
+@app.get("/")
+def index():
+    return {
+            "name": "FastAPI Social Media API",
+            "status": "running",
+            "message": "Backend service is live.",
+            "docs": "/docs"
+            }
