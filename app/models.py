@@ -1,6 +1,6 @@
 from pydantic import EmailStr
 from sqlmodel import BOOLEAN, TIMESTAMP, Column, Relationship, SQLModel, Field,text, Integer, ForeignKey
-from datetime import datetime
+from datetime import datetime, timezone
 
 class UserBase(SQLModel):
     email: EmailStr = Field(unique = True)
@@ -9,7 +9,7 @@ class UserBase(SQLModel):
 class User(UserBase, table = True):
     __tablename__ = "users"
     id : int | None = Field(primary_key = True, default=None)
-    created_at : datetime | None = Field(default_factory=datetime.utcnow)
+    created_at : datetime | None = Field(default_factory=lambda: datetime.now(timezone.utc))
     
 class UserCreate(UserBase):
     pass
@@ -38,7 +38,7 @@ class PostBase(SQLModel):
 class Post(PostBase, table = True):
     __tablename__ = "posts"
     id : int | None = Field(primary_key = True, default=None)
-    created_at: datetime = Field(default_factory=datetime.utcnow,sa_column=Column(TIMESTAMP(timezone=True), nullable=False, server_default=text("now()")))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc),sa_column=Column(TIMESTAMP(timezone=True), nullable=False, server_default=text("now()")))
 
     owner_id : int = Field(sa_column = Column(Integer, ForeignKey("users.id", ondelete="CASCADE")))
 
