@@ -2,9 +2,11 @@ from typing import Annotated
 from fastapi import Depends, APIRouter
 from sqlmodel import SQLModel, Session, create_engine
 
+from .config import settings
+
 router = APIRouter()
 
-DATABASE_URL= "postgresql://postgres:imsuvey109@localhost/fastapi"
+DATABASE_URL = settings.database_url
 
 engine = create_engine(DATABASE_URL)
 

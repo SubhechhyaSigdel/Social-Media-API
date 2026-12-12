@@ -1,4 +1,7 @@
-const API_URL = 'http://localhost:8000'
+// Same-origin base: requests go through the Vite dev proxy (see vite.config.js)
+// to the FastAPI backend on :8000, so CORS never applies. In production this is
+// the real API origin.
+const API_URL = import.meta.env.VITE_API_URL || '/api'
 
 /* ------------------------------ auth helpers ------------------------------ */
 

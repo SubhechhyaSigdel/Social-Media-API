@@ -1,15 +1,16 @@
 from jose import JWTError, jwt
 from datetime import datetime,timedelta
 from . import models,database
+from .config import settings
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 
 OAuth2_scheme = OAuth2PasswordBearer(tokenUrl = "login")
 
 
-SECRET_KEY = "239f71979ed6bc40ea7b760fe4480a62132112ba4021f2ac53957b4b447230c1"
-ALGORITHM = "HS256"
-EXPIRATION_TIME = 30
+SECRET_KEY = settings.secret_key
+ALGORITHM = settings.algorithm
+EXPIRATION_TIME = settings.expiration_time
 
 def create_access_token(data: dict):
     to_encode = data.copy()

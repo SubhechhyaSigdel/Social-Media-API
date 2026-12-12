@@ -1,16 +1,18 @@
-from pydantic_settings import BaseSettings
+import os
 
-class Settings(BaseSettings):
-    database_hostname : str
-    database_port : str
-    database_password : str
-    database_name : str
-    database_username : str
-    secret_key : str
-    algorithm : str
-    expiration_time : int
+from dotenv import load_dotenv
 
-    class Config: 
-        env_file = ".env"
+# Load variables from .env in the project root
+load_dotenv()
+
+
+class Settings:
+    """Application settings read from the environment / .env file."""
+
+    database_url: str = os.getenv("DATABASE_URL", "")
+    secret_key: str = os.getenv("SECRET_KEY", "")
+    algorithm: str = os.getenv("ALGORITHM", "HS256")
+    expiration_time: int = int(os.getenv("EXPIRATION_TIME", "30"))
+
 
 settings = Settings()
