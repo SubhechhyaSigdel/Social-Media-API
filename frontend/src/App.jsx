@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getToken, getUserId, setToken } from './api'
 import Auth from './components/Auth'
-import Feed from './components/Feed'
+import Dashboard from './components/Dashboard'
 import Toasts from './components/Toasts'
 
 export default function App() {
@@ -41,7 +41,7 @@ export default function App() {
       {userId === null ? (
         <Auth onAuth={handleAuth} notify={notify} />
       ) : (
-        <Feed userId={userId} onLogout={handleLogout} notify={notify} />
+        <Dashboard userId={userId} onLogout={handleLogout} notify={notify} />
       )}
       <Toasts toasts={toasts} />
     </div>
