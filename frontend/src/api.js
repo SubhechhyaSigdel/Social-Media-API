@@ -81,8 +81,13 @@ export const api = {
   login: (email, password) =>
     request('/login', { method: 'POST', form: { username: email, password } }),
 
-  listPosts: (search = '') =>
-    request(`/posts/?limit=100&skip=0&search=${encodeURIComponent(search)}`),
+  /** Paginated + searchable. Returns a plain array (the API has no count). */
+  listPosts: (search = '', { limit = 10, skip = 0 } = {}) =>
+    request(
+      `/posts/?limit=${limit}&skip=${skip}&search=${encodeURIComponent(search)}`,
+    ),
+
+  getPost: (id) => request(`/posts/${id}`),
 
   createPost: (data) => request('/posts/', { method: 'POST', body: data }),
 
@@ -120,4 +125,57 @@ export function initials(email = '') {
   if (parts.length === 0) return '?'
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
   return (parts[0][0] + parts[1][0]).toUpperCase()
+}
+
+/** Display name derived from an email: "jane.doe@x.com" → "Jane Doe". */
+export function displayName(email = '') {
+  return (
+    email
+      .split('@')[0]
+      .replace(/[._-]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => word[0].toUpperCase() + word.slice(1))
+      .join(' ') || 'Unknown author'
+  )
+}
+
+/** "demo@example.com" → "demo" — used for the greeting first name. */
+export function firstName(email = '') {
+  return displayName(email).split(' ')[0]
+}
+
+/**
+ * Topic tags. The API has no tags field, so tags are derived from the real
+ * post text: explicit #hashtags win, otherwise the title's key words are used.
+ */
+export function tagsFor(post, max = 3) {
+  const text = `${post.title} ${post.content}`
+  const hashes = [
+    ...new Set(
+      (text.match(/#[\p{L}\p{N}_]{2,}/gu) || []).map((tag) => tag.slice(1)),
+    ),
+  ]
+  if (hashes.length > 0) return hashes.slice(0, max)
+
+  const stop = new Set([
+    'the', 'and', 'for', 'you', 'your', 'that', 'this', 'with', 'have', 'from',
+    'they', 'what', 'when', 'were', 'been', 'will', 'would', 'there', 'their',
+    'about', 'into', 'just', 'like', 'some', 'more', 'them', 'then', 'than',
+    'here', 'very', 'after', 'before', 'over', 'under', 'hello', 'hey', 'content',
+  ])
+  const words = post.title
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter((word) => word.length > 2 && !stop.has(word))
+
+  return [...new Set(words)].slice(0, max)
+}
+
+/** Rough reading time derived from real content length. */
+export function readTime(post) {
+  const words = `${post.title} ${post.content}`.trim().split(/\s+/).length
+  return `${Math.max(1, Math.round(words / 200))} min read`
 }
