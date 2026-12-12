@@ -1,0 +1,120 @@
+const API_URL = 'http://localhost:8000'
+
+/* ------------------------------ auth helpers ------------------------------ */
+
+export function getToken() {
+  return localStorage.getItem('token')
+}
+
+export function setToken(token) {
+  if (token) localStorage.setItem('token', token)
+  else localStorage.removeItem('token')
+}
+
+/** Reads the user id out of the JWT payload (no verification — display only). */
+export function getUserId() {
+  try {
+    const token = getToken()
+    if (!token) return null
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const data = JSON.parse(atob(payload))
+    return data.user_id ?? null
+  } catch {
+    return null
+  }
+}
+
+/* -------------------------------- requests ------------------------------- */
+
+async function request(path, { method = 'GET', body, form } = {}) {
+  const headers = {}
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  let payload
+  if (form) {
+    headers['Content-Type'] = 'application/x-www-form-urlencoded'
+    payload = new URLSearchParams(form).toString()
+  } else if (body) {
+    headers['Content-Type'] = 'application/json'
+    payload = JSON.stringify(body)
+  }
+
+  let res
+  try {
+    res = await fetch(API_URL + path, { method, headers, body: payload })
+  } catch {
+    throw new Error("Can't reach the server. Is the API running on port 8000?")
+  }
+
+  if (res.status === 401) {
+    setToken(null)
+    window.dispatchEvent(new Event('auth-expired'))
+    throw new Error('Session expired — please sign in again.')
+  }
+
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`
+    try {
+      const data = await res.json()
+      if (typeof data.detail === 'string') detail = data.detail
+      else if (Array.isArray(data.detail) && data.detail[0]?.msg) detail = data.detail[0].msg
+    } catch {
+      /* keep the default message */
+    }
+    throw new Error(detail)
+  }
+
+  if (res.status === 204) return null
+  return res.json()
+}
+
+/* ---------------------------------- api ---------------------------------- */
+
+export const api = {
+  register: (email, password) =>
+    request('/register', { method: 'POST', body: { email, password } }),
+
+  login: (email, password) =>
+    request('/login', { method: 'POST', form: { username: email, password } }),
+
+  listPosts: (search = '') =>
+    request(`/posts/?limit=100&skip=0&search=${encodeURIComponent(search)}`),
+
+  createPost: (data) => request('/posts/', { method: 'POST', body: data }),
+
+  updatePost: (id, data) => request(`/posts/${id}`, { method: 'PUT', body: data }),
+
+  deletePost: (id) => request(`/posts/${id}`, { method: 'DELETE' }),
+}
+
+/* ------------------------------- formatting ------------------------------ */
+
+export function timeAgo(dateString) {
+  const date = new Date(dateString)
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000)
+  if (Number.isNaN(seconds)) return ''
+  const units = [
+    [31536000, 'year'],
+    [2592000, 'month'],
+    [604800, 'week'],
+    [86400, 'day'],
+    [3600, 'hour'],
+    [60, 'minute'],
+  ]
+  for (const [secs, name] of units) {
+    if (seconds >= secs) {
+      const value = Math.floor(seconds / secs)
+      return `${value} ${name}${value > 1 ? 's' : ''} ago`
+    }
+  }
+  return 'just now'
+}
+
+export function initials(email = '') {
+  const name = email.split('@')[0].replace(/[._-]+/g, ' ').trim()
+  const parts = name.split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return '?'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[1][0]).toUpperCase()
+}
