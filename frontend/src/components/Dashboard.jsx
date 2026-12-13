@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { api, firstName } from '../api'
+import { api, firstName, tagsFor } from '../api'
 import Sidebar from './Sidebar'
 import Composer from './Composer'
 import PostCard from './PostCard'
@@ -16,10 +16,6 @@ const VIEWS = {
   home: {
     title: 'Your feed',
     subtitle: 'Fresh writing from the community.',
-  },
-  explore: {
-    title: 'Explore',
-    subtitle: 'Browse every post published on Scribe.',
   },
   'my-posts': {
     title: 'My posts',
@@ -39,12 +35,6 @@ const EMPTY_ICONS = {
   home: (
     <svg viewBox="0 0 24 24" fill="none">
       <path d="M4 6.5h16M4 12h16M4 17.5h9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  ),
-  explore: (
-    <svg viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.6" />
-      <path d="m14.8 9.2-1.9 4.4-4.4 1.9 1.9-4.4 4.4-1.9Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   ),
   'my-posts': (
@@ -67,9 +57,20 @@ export default function Dashboard({ userId, onLogout, notify }) {
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [search, setSearch] = useState('')
+  const [tagFilter, setTagFilter] = useState(null)
+  const [loadError, setLoadError] = useState(false)
   const [modal, setModal] = useState(null) // { mode, post? }
   const [detail, setDetail] = useState(null)
-  const [email, setEmail] = useState('')
+  const [email] = useState(() => {
+    try {
+      const payload = JSON.parse(
+        atob(localStorage.getItem('token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/')),
+      )
+      return payload.email || ''
+    } catch {
+      return ''
+    }
+  })
   const [busyView, setBusyView] = useState(false)
 
   const [likes, setLikes] = useLocalState(`scribe.likes.${userId}`, {})
@@ -80,18 +81,6 @@ export default function Dashboard({ userId, onLogout, notify }) {
   const debounce = useRef(null)
   const skipRef = useRef(0)
   const sentinel = useRef(null)
-
-  /* ------------------------------ identity ------------------------------ */
-  useEffect(() => {
-    try {
-      const payload = JSON.parse(
-        atob(localStorage.getItem('token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/')),
-      )
-      setEmail(payload.email || '')
-    } catch {
-      /* email is decorative — ignore */
-    }
-  }, [])
 
   /* ------------------------------ feedback ------------------------------ */
   const notifyLocal = useCallback(
@@ -110,8 +99,10 @@ export default function Dashboard({ userId, onLogout, notify }) {
         skipRef.current = skip + data.length
         setPosts((current) => (reset ? data : [...current, ...data]))
         setHasMore(data.length === size)
+        setLoadError(false)
         return data
       } catch (err) {
+        setLoadError(true)
         notify(err.message, 'error')
         return []
       }
@@ -125,17 +116,19 @@ export default function Dashboard({ userId, onLogout, notify }) {
   }, [load])
 
   useEffect(() => {
-    setLoading(true)
+    // `loading` starts true, so the first fetch only needs to clear it.
     refresh().finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  /* Views that filter the whole library need more than one page. */
-  const needsFullLibrary = view === 'my-posts' || view === 'bookmarks' || view === 'profile'
+  /* Views that filter the whole library need more than one page.
+     `busyView` is raised by the navigation handler (see below) to avoid
+     setting state synchronously inside this effect. */
+  const needsFullLibrary =
+    view === 'my-posts' || view === 'bookmarks' || view === 'profile' || Boolean(tagFilter)
   useEffect(() => {
     if (!needsFullLibrary || posts.length >= 100) return
     let cancelled = false
-    setBusyView(true)
     skipRef.current = posts.length
     load({ size: 100 }).finally(() => {
       if (!cancelled) setBusyView(false)
@@ -262,6 +255,37 @@ export default function Dashboard({ userId, onLogout, notify }) {
     }
   }
 
+  function closeDetail() {
+    setDetail(null)
+    if (window.location.hash) window.history.replaceState(null, '', window.location.pathname)
+  }
+
+  /* Tags are derived from post text, so filtering happens client-side over
+     the loaded library (the full-library effect fetches more when needed). */
+  function applyTag(tag) {
+    setTagFilter(tag)
+    if (view === 'profile') setView('home')
+    if (posts.length < 100) setBusyView(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function clearTag() {
+    setTagFilter(null)
+  }
+
+  function goToProfile() {
+    closeDetail()
+    setTagFilter(null)
+    setView('profile')
+    if (posts.length < 100) setBusyView(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function retryLoad() {
+    setLoading(true)
+    refresh().finally(() => setLoading(false))
+  }
+
   /* Deep link: /#post-3 opens that post on load. */
   useEffect(() => {
     const match = window.location.hash.match(/^#post-(\d+)$/)
@@ -278,13 +302,14 @@ export default function Dashboard({ userId, onLogout, notify }) {
     let list = posts
     if (view === 'my-posts') list = list.filter((post) => post.owner_id === userId)
     else if (view === 'bookmarks') list = list.filter((post) => bookmarks.includes(post.id))
+    if (tagFilter) list = list.filter((post) => tagsFor(post).includes(tagFilter))
     if (query) list = list.filter((post) => post.title.toLowerCase().includes(query))
     return list
-  }, [posts, view, bookmarks, search, userId])
+  }, [posts, view, bookmarks, search, tagFilter, userId])
 
   const searching = search.trim().length > 0
   const meta = VIEWS[view] || VIEWS.home
-  const showComposer = view === 'home' || view === 'explore'
+  const showComposer = view === 'home'
 
   /* -------------------------------- render ------------------------------ */
   return (
@@ -293,6 +318,13 @@ export default function Dashboard({ userId, onLogout, notify }) {
         view={view}
         onNavigate={(next) => {
           setView(next)
+          setTagFilter(null)
+          if (
+            (next === 'my-posts' || next === 'bookmarks' || next === 'profile') &&
+            posts.length < 100
+          ) {
+            setBusyView(true)
+          }
           window.scrollTo({ top: 0, behavior: 'smooth' })
         }}
         onLogout={onLogout}
@@ -320,13 +352,21 @@ export default function Dashboard({ userId, onLogout, notify }) {
 
         <div className="feed-head fade-up">
           <div className="feed-head__text">
-            <h1>{searching ? `Results for “${search.trim()}”` : meta.title}</h1>
+            <h1>
+              {searching
+                ? `Results for “${search.trim()}”`
+                : tagFilter
+                  ? `#${tagFilter}`
+                  : meta.title}
+            </h1>
             <p className="feed-head__sub">
               {loading
                 ? 'Loading posts…'
                 : searching
                   ? `${visible.length} match${visible.length === 1 ? '' : 'es'}`
-                  : meta.subtitle}
+                  : tagFilter
+                    ? `${visible.length} post${visible.length === 1 ? '' : 's'} with this tag`
+                    : meta.subtitle}
             </p>
           </div>
 
@@ -355,6 +395,17 @@ export default function Dashboard({ userId, onLogout, notify }) {
           </div>
         </div>
 
+        {tagFilter && (
+          <div className="tag-filter fade-up">
+            <span>
+              Showing posts tagged <strong>#{tagFilter}</strong>
+            </span>
+            <button type="button" className="tag-filter__clear" onClick={clearTag}>
+              Clear
+            </button>
+          </div>
+        )}
+
         {showComposer && <Composer email={email} onCreate={() => setModal({ mode: 'create' })} />}
 
         {view === 'profile' ? (
@@ -368,6 +419,7 @@ export default function Dashboard({ userId, onLogout, notify }) {
             onLike={toggleLike}
             onBookmark={toggleBookmark}
             onShare={sharePost}
+            onTag={applyTag}
             onCreate={() => setModal({ mode: 'create' })}
             userId={userId}
           />
@@ -377,13 +429,50 @@ export default function Dashboard({ userId, onLogout, notify }) {
             <SkeletonCard />
             <SkeletonCard />
           </div>
+        ) : loadError && posts.length === 0 ? (
+          <EmptyState
+            icon={
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 4.5 3.8 18.5a1 1 0 0 0 .9 1.5h14.6a1 1 0 0 0 .9-1.5L12 4.5ZM12 10v4m0 2.8h.01"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            }
+            title="Couldn't load posts"
+            body="Something went wrong reaching the server. Check that it's running, then try again."
+            action={
+              <button className="btn btn--primary" onClick={retryLoad}>
+                Try again
+              </button>
+            }
+          />
         ) : visible.length === 0 ? (
           <EmptyState
             icon={EMPTY_ICONS[view] || EMPTY_ICONS.home}
-            title={searching ? 'No posts match your search' : emptyTitle(view)}
-            body={searching ? 'Try a different keyword — your posts are still here.' : emptyBody(view)}
+            title={
+              searching
+                ? 'No posts match your search'
+                : tagFilter
+                  ? 'No posts with this tag'
+                  : emptyTitle(view)
+            }
+            body={
+              searching
+                ? 'Try a different keyword — your posts are still here.'
+                : tagFilter
+                  ? 'Only posts containing #hashtags get tags. Try another topic.'
+                  : emptyBody(view)
+            }
             action={
-              !searching && view !== 'bookmarks' ? (
+              tagFilter ? (
+                <button className="btn btn--ghost" onClick={clearTag}>
+                  Clear filter
+                </button>
+              ) : !searching && view !== 'bookmarks' ? (
                 <button className="btn btn--primary" onClick={() => setModal({ mode: 'create' })}>
                   Write your first post
                 </button>
@@ -408,11 +497,13 @@ export default function Dashboard({ userId, onLogout, notify }) {
                   onShare={sharePost}
                   onEdit={() => setModal({ mode: 'edit', post })}
                   onDelete={() => handleDelete(post)}
+                  onTag={applyTag}
+                  onAuthor={goToProfile}
                 />
               ))}
             </div>
 
-            {hasMore && !searching && (
+            {hasMore && !searching && !tagFilter && (
               <div className="loadmore">
                 <button
                   className="btn btn--ghost"
@@ -449,10 +540,12 @@ export default function Dashboard({ userId, onLogout, notify }) {
           liked={Boolean(likes[detail.id])}
           bookmarked={bookmarks.includes(detail.id)}
           onCommentsChange={() => setCommentVersion((value) => value + 1)}
-          onClose={() => {
-            setDetail(null)
-            if (window.location.hash) window.history.replaceState(null, '', window.location.pathname)
+          onClose={closeDetail}
+          onTag={(tag) => {
+            closeDetail()
+            applyTag(tag)
           }}
+          onAuthor={goToProfile}
           onEdit={(post) => {
             setDetail(null)
             setModal({ mode: 'edit', post })
@@ -500,6 +593,7 @@ function ProfilePanel({
   onLike,
   onBookmark,
   onShare,
+  onTag,
   onCreate,
   userId,
 }) {
@@ -555,6 +649,7 @@ function ProfilePanel({
               onLike={onLike}
               onBookmark={onBookmark}
               onShare={onShare}
+              onTag={onTag}
             />
           ))}
         </div>

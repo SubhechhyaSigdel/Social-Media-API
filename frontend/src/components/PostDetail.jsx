@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { displayName, readTime, tagsFor, timeAgo } from '../api'
 import Avatar from './Avatar'
 import useLocalState from '../hooks/useLocalState'
+import useFocusTrap from '../hooks/useFocusTrap'
 
 /**
  * Full post reader with a local comment thread.
@@ -9,11 +10,12 @@ import useLocalState from '../hooks/useLocalState'
  * Comments are stored per-post on this device because the Scribe API has no
  * comment endpoint — the control is fully functional rather than decorative.
  */
-export default function PostDetail({ post, isOwner, onClose, onEdit, onShare, liked, bookmarked, onLike, onBookmark, userId, onCommentsChange }) {
+export default function PostDetail({ post, isOwner, onClose, onEdit, onShare, liked, bookmarked, onLike, onBookmark, userId, onCommentsChange, onTag, onAuthor }) {
   const [comments, setComments] = useLocalState(`scribe.comments.${post.id}`, [])
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
   const closeRef = useRef(null)
+  const readerRef = useRef(null)
 
   /* Let the feed know a thread changed so card comment counts stay in sync. */
   useEffect(() => {
@@ -21,18 +23,15 @@ export default function PostDetail({ post, isOwner, onClose, onEdit, onShare, li
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [comments])
 
+  useFocusTrap(readerRef, { onEscape: onClose })
+
   useEffect(() => {
     closeRef.current?.focus()
-    const onKey = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
-      window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [onClose])
+  }, [])
 
   function submitComment(event) {
     event.preventDefault()
@@ -64,7 +63,7 @@ export default function PostDetail({ post, isOwner, onClose, onEdit, onShare, li
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="reader" role="dialog" aria-modal="true" aria-label={post.title}>
+      <div ref={readerRef} className="reader" role="dialog" aria-modal="true" aria-label={post.title}>
         <div className="reader__bar">
           <button type="button" className="btn btn--ghost" onClick={onClose} ref={closeRef}>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -120,7 +119,18 @@ export default function PostDetail({ post, isOwner, onClose, onEdit, onShare, li
             <div className="reader__byline">
               <Avatar email={author} size={40} />
               <div>
-                <strong>{displayName(author)}</strong>
+                {isOwner && onAuthor ? (
+                  <button
+                    type="button"
+                    className="reader__byline-name author-name"
+                    onClick={onAuthor}
+                    aria-label={`View ${displayName(author)}'s profile`}
+                  >
+                    {displayName(author)}
+                  </button>
+                ) : (
+                  <strong>{displayName(author)}</strong>
+                )}
                 <span>
                   {timeAgo(post.created_at)} · {readTime(post)}
                 </span>
@@ -132,7 +142,18 @@ export default function PostDetail({ post, isOwner, onClose, onEdit, onShare, li
             <ul className="card__tags reader__tags">
               {tags.map((tag) => (
                 <li key={tag}>
-                  <span className="tag tag--static">#{tag}</span>
+                  {onTag ? (
+                    <button
+                      type="button"
+                      className="tag"
+                      onClick={() => onTag(tag)}
+                      aria-label={`Show posts tagged ${tag}`}
+                    >
+                      #{tag}
+                    </button>
+                  ) : (
+                    <span className="tag tag--static">#{tag}</span>
+                  )}
                 </li>
               ))}
             </ul>

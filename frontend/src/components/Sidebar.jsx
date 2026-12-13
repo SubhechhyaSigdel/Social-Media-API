@@ -8,12 +8,6 @@ const ICONS = {
       strokeLinejoin="round"
     />
   ),
-  explore: (
-    <>
-      <circle cx="10" cy="10" r="6.6" />
-      <path d="m12.8 7.2-1.7 3.9-3.9 1.7 1.7-3.9 3.9-1.7Z" strokeLinejoin="round" />
-    </>
-  ),
   posts: (
     <>
       <path d="M5.2 3.5h6.1L14.8 7v9.5a1 1 0 0 1-1 1H5.2a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" strokeLinejoin="round" />
@@ -31,9 +25,8 @@ const ICONS = {
   ),
 }
 
-export const NAV_ITEMS = [
+const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: 'home' },
-  { id: 'explore', label: 'Explore', icon: 'explore' },
   { id: 'my-posts', label: 'My Posts', icon: 'posts' },
   { id: 'bookmarks', label: 'Bookmarks', icon: 'bookmark' },
   { id: 'profile', label: 'Profile', icon: 'user' },

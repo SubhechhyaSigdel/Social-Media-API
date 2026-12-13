@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import useFocusTrap from '../hooks/useFocusTrap'
 
 export default function PostModal({ post, onClose, onSave, notify }) {
   const [title, setTitle] = useState(post?.title || '')
@@ -7,21 +8,19 @@ export default function PostModal({ post, onClose, onSave, notify }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const titleRef = useRef(null)
+  const dialogRef = useRef(null)
 
   const isEdit = Boolean(post)
 
+  useFocusTrap(dialogRef, { onEscape: onClose })
+
   useEffect(() => {
     titleRef.current?.focus()
-    const onKey = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
-      window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [onClose])
+  }, [])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -56,7 +55,7 @@ export default function PostModal({ post, onClose, onSave, notify }) {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="modal" role="dialog" aria-modal="true" aria-label={isEdit ? 'Edit post' : 'New post'}>
+      <div ref={dialogRef} className="modal" role="dialog" aria-modal="true" aria-label={isEdit ? 'Edit post' : 'New post'}>
         <div className="modal__head">
           <div>
             <h2>{isEdit ? 'Edit post' : 'New post'}</h2>

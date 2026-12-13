@@ -6,7 +6,7 @@ import Avatar from './Avatar'
 export default function Composer({ email, onCreate }) {
   return (
     <div className="composer fade-up">
-      <Avatar email={email} size={32} />
+      <Avatar email={email} size={36} />
       <button type="button" className="composer__trigger" onClick={onCreate}>
         Share something with Scribe…
       </button>
