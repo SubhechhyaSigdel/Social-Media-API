@@ -1,6 +1,6 @@
 /* ==========================================================================
    Scribe — minimal editorial design system
-   Primary accent #7048EE · very light neutral canvas · white cards
+   Primary accent #BBC9AE · very light neutral canvas · white cards
    ========================================================================== */
 
 :root {
@@ -14,11 +14,11 @@
   --text-2: #52525b;
   --text-3: #8f8f96;
 
-  --accent: #7048ee;
-  --accent-2: #9775fa;
-  --accent-ink: #5b34d6;
-  --accent-soft: #f1edfe;
-  --accent-ring: rgba(112, 72, 238, 0.16);
+  --accent: #bbc9ae;
+  --accent-2: #a4b596;
+  --accent-ink: #405233;
+  --accent-soft: #f2f6ed;
+  --accent-ring: rgba(164, 181, 150, 0.45);
 
   --danger: #e11d48;
   --danger-soft: #fff1f3;
@@ -76,7 +76,7 @@ button {
 }
 
 ::selection {
-  background: rgba(112, 72, 238, 0.22);
+  background: rgba(187, 201, 174, 0.55);
 }
 
 .sr-only {
@@ -156,12 +156,12 @@ button {
   justify-content: center;
   border-radius: 11px;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
+  color: #2f3d26;
   font-family: var(--serif);
   font-style: italic;
   font-weight: 700;
   flex: none;
-  box-shadow: 0 4px 12px -4px rgba(112, 72, 238, 0.55);
+  box-shadow: 0 4px 12px -4px rgba(164, 181, 150, 0.55);
 }
 
 .brand__name {
@@ -173,7 +173,7 @@ button {
 }
 
 .brand__dot {
-  color: var(--accent);
+  color: var(--accent-2);
 }
 
 .brand--light .brand__name {
@@ -221,12 +221,12 @@ button {
 
 .btn--primary {
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
-  box-shadow: 0 6px 16px -8px rgba(112, 72, 238, 0.75);
+  color: #2f3d26;
+  box-shadow: 0 6px 16px -8px rgba(164, 181, 150, 0.7);
 }
 
 .btn--primary:hover:not(:disabled) {
-  box-shadow: 0 10px 22px -8px rgba(112, 72, 238, 0.85);
+  box-shadow: 0 10px 22px -8px rgba(164, 181, 150, 0.85);
 }
 
 .btn--ghost {
@@ -404,141 +404,39 @@ button {
 
 .auth {
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  place-items: center;
   min-height: 100dvh;
+  padding: clamp(28px, 6vw, 56px) 20px;
+  background:
+    radial-gradient(900px 540px at 12% -8%, rgba(187, 201, 174, 0.35), transparent 62%),
+    radial-gradient(720px 480px at 108% 108%, rgba(164, 181, 150, 0.25), transparent 58%),
+    var(--bg);
 }
 
-.auth__panel {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(150deg, #4c2fd4 0%, var(--accent) 45%, #8b5cf6 100%);
-  color: #fff;
-  display: flex;
-  align-items: center;
-}
-
-.auth__orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.5;
-}
-
-.auth__orb--one {
-  width: 320px;
-  height: 320px;
-  background: #c4b5fd;
-  top: -80px;
-  right: -60px;
-}
-
-.auth__orb--two {
-  width: 260px;
-  height: 260px;
-  background: #6d28d9;
-  bottom: -70px;
-  left: -50px;
-}
-
-.auth__panel-inner {
-  position: relative;
-  z-index: 1;
-  padding: clamp(32px, 5vw, 64px);
-  max-width: 520px;
-}
-
-.auth__headline {
-  margin-top: clamp(32px, 6vh, 60px);
-}
-
-.auth__headline h1 {
-  font-family: var(--display);
-  font-size: clamp(34px, 4.4vw, 52px);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-}
-
-.auth__headline h1 em {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  color: #ddd6fe;
-}
-
-.auth__headline p {
-  margin-top: 16px;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 15.5px;
-  max-width: 40ch;
-}
-
-.auth__features {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.auth__features li {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 14.5px;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.auth__features svg {
-  width: 20px;
-  height: 20px;
-  padding: 3px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  flex: none;
-}
-
-.auth__quote {
-  margin-top: clamp(28px, 5vh, 48px);
-  padding-left: 16px;
-  border-left: 2px solid rgba(255, 255, 255, 0.3);
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 17px;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.auth__quote span {
-  display: block;
-  margin-top: 6px;
-  font-family: var(--font);
-  font-style: normal;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
-}
-
-.auth__form-side {
+.auth__inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 20px;
-  padding: clamp(24px, 4vw, 48px);
-  background: var(--bg);
+  width: min(400px, 100%);
 }
 
-.auth__mobile-brand {
-  display: none;
+.auth__tagline {
+  margin: 12px 0 26px;
+  font-size: 13.5px;
+  color: var(--text-3);
+  letter-spacing: 0.01em;
+  text-align: center;
 }
 
 .auth__card {
-  width: min(420px, 100%);
+  width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow);
-  padding: clamp(24px, 3vw, 32px);
+  box-shadow:
+    0 28px 64px -40px rgba(27, 22, 46, 0.28),
+    0 2px 6px -2px rgba(27, 22, 46, 0.06);
+  padding: clamp(22px, 4vw, 30px);
 }
 
 .auth__tabs {
@@ -593,9 +491,9 @@ button {
 
 .auth__card-head h2 {
   font-family: var(--display);
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 .auth__card-head p {
@@ -612,7 +510,8 @@ button {
 }
 
 .auth__footnote {
-  font-size: 12.5px;
+  margin-top: 22px;
+  font-size: 12px;
   color: var(--text-3);
   letter-spacing: 0.02em;
 }
@@ -1159,7 +1058,7 @@ button.tag:hover {
 
 .act.is-on {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .act.is-on:hover {
@@ -1195,7 +1094,7 @@ button.tag:hover {
 
 .skeleton {
   display: block;
-  background: linear-gradient(90deg, #eeecf6 25%, #f7f6fc 50%, #eeecf6 75%);
+  background: linear-gradient(90deg, #edf1e8 25%, #f9fbf7 50%, #edf1e8 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: 7px;
@@ -1219,7 +1118,7 @@ button.tag:hover {
   height: 62px;
   border-radius: 19px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   margin-bottom: 17px;
 }
 
@@ -1648,7 +1547,7 @@ button.tag:hover {
 
 .toast__dot--info {
   background: var(--accent-2);
-  box-shadow: 0 0 0 4px rgba(151, 117, 250, 0.2);
+  box-shadow: 0 0 0 4px rgba(164, 181, 150, 0.25);
 }
 
 /* =============================== AVATAR ================================== */
@@ -1851,23 +1750,6 @@ button.tag:hover {
 }
 
 @media (max-width: 480px) {
-  .auth {
-    grid-template-columns: 1fr;
-  }
-
-  .auth__panel {
-    display: none;
-  }
-
-  .auth__mobile-brand {
-    display: block;
-  }
-
-  .auth__form-side {
-    min-height: 100dvh;
-    justify-content: center;
-  }
-
   .feed-grid {
     gap: 13px;
   }

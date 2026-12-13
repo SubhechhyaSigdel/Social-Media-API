@@ -2,12 +2,6 @@ import { useState } from 'react'
 import { api } from '../api'
 import { Brand } from './Brand'
 
-const FEATURES = [
-  'A distraction-free editor with live preview',
-  'Publish drafts the moment they are ready',
-  'Search across every post instantly',
-]
-
 export default function Auth({ onAuth, notify }) {
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
@@ -57,57 +51,11 @@ export default function Auth({ onAuth, notify }) {
 
   return (
     <div className="auth">
-      {/* ---------------------------------- left --------------------------------- */}
-      <section className="auth__panel">
-        <div className="auth__orb auth__orb--one" />
-        <div className="auth__orb auth__orb--two" />
+      <div className="auth__inner fade-up">
+        <Brand size={34} />
+        <p className="auth__tagline">A calm home for your words.</p>
 
-        <div className="auth__panel-inner">
-          <Brand light size={40} />
-
-          <div className="auth__headline fade-up">
-            <h1>
-              Write <em>beautifully</em>.
-              <br />
-              Publish simply.
-            </h1>
-            <p>
-              Scribe is a calm, polished home for your posts — no clutter, no
-              noise, just your words.
-            </p>
-          </div>
-
-          <ul className="auth__features fade-up" style={{ animationDelay: '0.08s' }}>
-            {FEATURES.map((feature) => (
-              <li key={feature}>
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path
-                    d="m5 10.5 3.2 3.2L15 7"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                {feature}
-              </li>
-            ))}
-          </ul>
-
-          <p className="auth__quote fade-up" style={{ animationDelay: '0.16s' }}>
-            “Simplicity is the ultimate sophistication.”
-            <span>— Leonardo da Vinci</span>
-          </p>
-        </div>
-      </section>
-
-      {/* --------------------------------- right -------------------------------- */}
-      <section className="auth__form-side">
-        <div className="auth__mobile-brand">
-          <Brand size={36} />
-        </div>
-
-        <div className="auth__card fade-up">
+        <div className="auth__card">
           <div className="auth__tabs" role="tablist">
             <button
               type="button"
@@ -145,7 +93,7 @@ export default function Auth({ onAuth, notify }) {
           <form className="form" onSubmit={handleSubmit} noValidate>
             <div className="field">
               <label className="field__label" htmlFor="email">
-                Email address
+                Email
               </label>
               <input
                 id="email"
@@ -229,7 +177,7 @@ export default function Auth({ onAuth, notify }) {
         </div>
 
         <p className="auth__footnote">FastAPI · React · PostgreSQL</p>
-      </section>
+      </div>
     </div>
   )
 }
