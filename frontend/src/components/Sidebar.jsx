@@ -23,12 +23,6 @@ const ICONS = {
   bookmark: (
     <path d="M5.6 3.6h8.8a.8.8 0 0 1 .8.8v12l-5.2-3.4L4.8 16.4v-12a.8.8 0 0 1 .8-.8Z" strokeLinejoin="round" />
   ),
-  bell: (
-    <>
-      <path d="M10 3.4a4.4 4.4 0 0 0-4.4 4.4c0 3.4-1.4 4.6-1.4 4.6h11.6s-1.4-1.2-1.4-4.6A4.4 4.4 0 0 0 10 3.4Z" strokeLinejoin="round" />
-      <path d="M8.5 15a1.7 1.7 0 0 0 3 0" strokeLinecap="round" />
-    </>
-  ),
   user: (
     <>
       <circle cx="10" cy="7.2" r="3" />
@@ -42,7 +36,6 @@ export const NAV_ITEMS = [
   { id: 'explore', label: 'Explore', icon: 'explore' },
   { id: 'my-posts', label: 'My Posts', icon: 'posts' },
   { id: 'bookmarks', label: 'Bookmarks', icon: 'bookmark' },
-  { id: 'notifications', label: 'Notifications', icon: 'bell' },
   { id: 'profile', label: 'Profile', icon: 'user' },
 ]
 
@@ -54,18 +47,8 @@ function NavIcon({ name }) {
   )
 }
 
-/**
- * Left navigation. `counts` is optional per-item badge data (e.g. unread
- * notifications, bookmark total) so the nav reflects real local state.
- */
-export default function Sidebar({
-  view,
-  onNavigate,
-  onLogout,
-  email,
-  counts = {},
-  onCreate,
-}) {
+/** Compact left navigation with account and sign-out pinned to the bottom. */
+export default function Sidebar({ view, onNavigate, onLogout, email, onCreate }) {
   return (
     <aside className="sidebar">
       <div className="sidebar__inner">
@@ -83,7 +66,6 @@ export default function Sidebar({
         <nav className="nav" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const active = view === item.id
-            const count = counts[item.id]
             return (
               <button
                 key={item.id}
@@ -95,7 +77,6 @@ export default function Sidebar({
                   <NavIcon name={item.icon} />
                 </span>
                 <span className="nav__label">{item.label}</span>
-                {count > 0 && <span className="nav__badge">{count > 99 ? '99+' : count}</span>}
               </button>
             )
           })}

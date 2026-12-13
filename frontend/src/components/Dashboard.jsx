@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { api, firstName, tagsFor } from '../api'
+import { api, firstName } from '../api'
 import Sidebar from './Sidebar'
-import RightRail from './RightRail'
 import Composer from './Composer'
 import PostCard from './PostCard'
 import PostDetail from './PostDetail'
@@ -16,7 +15,7 @@ const PAGE_SIZE = 6
 const VIEWS = {
   home: {
     title: 'Your feed',
-    subtitle: 'Everything you follow, in one calm place.',
+    subtitle: 'Fresh writing from the community.',
   },
   explore: {
     title: 'Explore',
@@ -30,13 +29,9 @@ const VIEWS = {
     title: 'Bookmarks',
     subtitle: 'Posts you saved to read again later.',
   },
-  notifications: {
-    title: 'Notifications',
-    subtitle: 'Recent activity from your writing.',
-  },
   profile: {
     title: 'Profile',
-    subtitle: 'Your account, stats and published work.',
+    subtitle: 'Your account and published work.',
   },
 }
 
@@ -79,8 +74,6 @@ export default function Dashboard({ userId, onLogout, notify }) {
 
   const [likes, setLikes] = useLocalState(`scribe.likes.${userId}`, {})
   const [bookmarks, setBookmarks] = useLocalState(`scribe.bookmarks.${userId}`, [])
-  const [notifications, setNotifications] = useLocalState(`scribe.notes.${userId}`, [])
-  const [readNotes, setReadNotes] = useLocalState(`scribe.notes.read.${userId}`, [])
   /* Bumped whenever a comment thread changes so card counts re-read storage. */
   const [commentVersion, setCommentVersion] = useState(0)
 
@@ -100,22 +93,13 @@ export default function Dashboard({ userId, onLogout, notify }) {
     }
   }, [])
 
-  /* --------------------------- notifications ---------------------------- */
+  /* ------------------------------ feedback ------------------------------ */
   const notifyLocal = useCallback(
     (message, kind = 'info') => {
-      const item = {
-        id: Math.random().toString(36).slice(2),
-        message,
-        kind,
-        at: new Date().toISOString(),
-      }
-      setNotifications((current) => [item, ...current].slice(0, 50))
       notify(message, kind === 'note' ? 'info' : kind)
     },
-    [notify, setNotifications],
+    [notify],
   )
-
-  const unreadCount = notifications.filter((n) => !readNotes.includes(n.id)).length
 
   /* ------------------------------ loading ------------------------------- */
   const load = useCallback(
@@ -298,33 +282,6 @@ export default function Dashboard({ userId, onLogout, notify }) {
     return list
   }, [posts, view, bookmarks, search, userId])
 
-  const stats = useMemo(() => {
-    const mine = posts.filter((post) => post.owner_id === userId)
-    const published = mine.filter((post) => post.published).length
-    const authors = new Set(posts.map((post) => post.owner?.email).filter(Boolean))
-    const tagCounts = new Map()
-    posts.forEach((post) =>
-      tagsFor(post).forEach((tag) => tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1)),
-    )
-    const topTag = [...tagCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
-    const allPublished = posts.filter((post) => post.published).length
-    return {
-      total: posts.length,
-      mine: mine.length,
-      published,
-      drafts: mine.length - published,
-      authors: authors.size,
-      publishedRate: posts.length ? Math.round((allPublished / posts.length) * 100) : 0,
-      topTag,
-    }
-  }, [posts, userId])
-
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours()
-    const part = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
-    return email ? `${part}, ${firstName(email)}` : part
-  }, [email])
-
   const searching = search.trim().length > 0
   const meta = VIEWS[view] || VIEWS.home
   const showComposer = view === 'home' || view === 'explore'
@@ -336,12 +293,10 @@ export default function Dashboard({ userId, onLogout, notify }) {
         view={view}
         onNavigate={(next) => {
           setView(next)
-          if (next === 'notifications') setReadNotes(notifications.map((n) => n.id))
           window.scrollTo({ top: 0, behavior: 'smooth' })
         }}
         onLogout={onLogout}
         email={email}
-        counts={{ notifications: unreadCount, bookmarks: bookmarks.length }}
         onCreate={() => setModal({ mode: 'create' })}
       />
 
@@ -350,7 +305,7 @@ export default function Dashboard({ userId, onLogout, notify }) {
         <div className="mobilebar">
           <div className="mobilebar__user">
             <Avatar email={email} size={30} />
-            <span>{greeting}</span>
+            <span>{firstName(email)}</span>
           </div>
           <button
             className="btn btn--primary btn--sm"
@@ -365,7 +320,6 @@ export default function Dashboard({ userId, onLogout, notify }) {
 
         <div className="feed-head fade-up">
           <div className="feed-head__text">
-            {view === 'home' && <p className="feed-head__greeting">{greeting}</p>}
             <h1>{searching ? `Results for “${search.trim()}”` : meta.title}</h1>
             <p className="feed-head__sub">
               {loading
@@ -403,16 +357,10 @@ export default function Dashboard({ userId, onLogout, notify }) {
 
         {showComposer && <Composer email={email} onCreate={() => setModal({ mode: 'create' })} />}
 
-        {view === 'notifications' ? (
-          <NotificationsPanel
-            notifications={notifications}
-            onClear={() => setNotifications([])}
-          />
-        ) : view === 'profile' ? (
+        {view === 'profile' ? (
           <ProfilePanel
             email={email}
             posts={visible}
-            stats={stats}
             loading={loading || busyView}
             onOpen={openDetail}
             likes={likes}
@@ -483,21 +431,6 @@ export default function Dashboard({ userId, onLogout, notify }) {
         )}
       </main>
 
-      <RightRail
-        email={email}
-        posts={posts}
-        stats={stats}
-        onNavigate={(next) => {
-          setView(next)
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        }}
-        onTag={(tag) => {
-          setView('explore')
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-          onSearch(tag)
-        }}
-      />
-
       {modal && (
         <PostModal
           post={modal.post}
@@ -555,53 +488,11 @@ function emptyBody(view) {
   return 'Create your first post and it will show up right here.'
 }
 
-/* --------------------------- notifications ---------------------------- */
-
-function NotificationsPanel({ notifications, onClear }) {
-  if (notifications.length === 0) {
-    return (
-      <EmptyState
-        icon={
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M18 9.6a6 6 0 1 0-12 0c0 4.6-1.9 6.1-1.9 6.1h15.8S18 14.2 18 9.6Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-            <path d="M13.9 18.5a2 2 0 0 1-3.8 0" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        }
-        title="No notifications yet"
-        body="Activity on your posts — likes, saves and updates — will appear here."
-      />
-    )
-  }
-
-  return (
-    <div className="notes fade-up">
-      <div className="notes__bar">
-        <span>
-          {notifications.length} notification{notifications.length === 1 ? '' : 's'}
-        </span>
-        <button type="button" className="link link--muted" onClick={onClear}>
-          Clear all
-        </button>
-      </div>
-      <ul className="notes__list">
-        {notifications.map((note) => (
-          <li key={note.id} className={`notes__item notes__item--${note.kind}`}>
-            <span className="notes__dot" aria-hidden="true" />
-            <span className="notes__text">{note.message}</span>
-            <time title={new Date(note.at).toLocaleString()}>{relative(note.at)}</time>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
 /* ------------------------------ profile ------------------------------- */
 
 function ProfilePanel({
   email,
   posts,
-  stats,
   loading,
   onOpen,
   likes,
@@ -617,33 +508,11 @@ function ProfilePanel({
   return (
     <div className="profile fade-up">
       <section className="profile__hero">
-        <Avatar email={email} size={76} />
+        <Avatar email={email} size={56} />
         <div className="profile__id">
           <h2>{email?.split('@')[0] || 'Your profile'}</h2>
           <p>{email}</p>
         </div>
-        <dl className="profile__stats">
-          <div>
-            <dt>{stats.mine}</dt>
-            <dd>Posts</dd>
-          </div>
-          <div>
-            <dt>{stats.published}</dt>
-            <dd>Published</dd>
-          </div>
-          <div>
-            <dt>{stats.drafts}</dt>
-            <dd>Drafts</dd>
-          </div>
-          <div>
-            <dt>{Object.keys(likes).length}</dt>
-            <dd>Likes given</dd>
-          </div>
-          <div>
-            <dt>{bookmarks.length}</dt>
-            <dd>Bookmarks</dd>
-          </div>
-        </dl>
         <button className="btn btn--primary" onClick={onCreate}>
           New post
         </button>
@@ -692,21 +561,4 @@ function ProfilePanel({
       )}
     </div>
   )
-}
-
-function relative(dateString) {
-  const seconds = Math.floor((Date.now() - new Date(dateString).getTime()) / 1000)
-  if (seconds < 60) return 'just now'
-  const units = [
-    [86400, 'day'],
-    [3600, 'hour'],
-    [60, 'minute'],
-  ]
-  for (const [secs, name] of units) {
-    if (seconds >= secs) {
-      const value = Math.floor(seconds / secs)
-      return `${value} ${name}${value > 1 ? 's' : ''} ago`
-    }
-  }
-  return 'just now'
 }
