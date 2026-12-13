@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from . import database
 from .config import settings
 from .route import auth, post
@@ -25,3 +26,9 @@ app.add_middleware(
 
 app.include_router(post.router)
 app.include_router(auth.router)
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    """Send visitors to the interactive API docs."""
+    return RedirectResponse("/docs")
