@@ -8,13 +8,12 @@ export default function SkeletonCard() {
           <span className="skeleton" style={{ width: 132, height: 12 }} />
           <span className="skeleton" style={{ width: 96, height: 10, marginTop: 7 }} />
         </span>
-        <span className="skeleton" style={{ width: 74, height: 23, borderRadius: 999 }} />
       </div>
 
-      <div className="skeleton" style={{ width: '72%', height: 20, marginTop: 15 }} />
-      <div className="skeleton" style={{ width: '100%', height: 13, marginTop: 13 }} />
-      <div className="skeleton" style={{ width: '94%', height: 13, marginTop: 9 }} />
-      <div className="skeleton" style={{ width: '58%', height: 13, marginTop: 9 }} />
+      <div className="skeleton" style={{ width: '72%', height: 20, marginTop: 12 }} />
+      <div className="skeleton" style={{ width: '100%', height: 13, marginTop: 11 }} />
+      <div className="skeleton" style={{ width: '94%', height: 13, marginTop: 7 }} />
+      <div className="skeleton" style={{ width: '58%', height: 13, marginTop: 7 }} />
 
       <div className="card__foot">
         <span className="card__actions">
@@ -22,7 +21,6 @@ export default function SkeletonCard() {
           <span className="skeleton" style={{ width: 74, height: 26, borderRadius: 9 }} />
           <span className="skeleton" style={{ width: 58, height: 26, borderRadius: 9 }} />
         </span>
-        <span className="skeleton" style={{ width: 68, height: 12 }} />
       </div>
     </div>
   )

@@ -110,7 +110,7 @@ export default function PostModal({ post, onClose, onSave, notify }) {
             </span>
             <span className="toggle__text">
               <strong>{published ? 'Published' : 'Draft'}</strong>
-              {published ? ' — visible in your feed' : ' — only you see the badge'}
+              {published ? ' — visible in your feed' : ' — only you can see it'}
             </span>
           </label>
 

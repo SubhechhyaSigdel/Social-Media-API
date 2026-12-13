@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { displayName, readTime, tagsFor, timeAgo } from '../api'
+import { displayName, tagsFor, timeAgo } from '../api'
 import Avatar from './Avatar'
 
 /**
@@ -38,7 +38,7 @@ export default function PostCard({
 
   return (
     <article
-      className={`card fade-up${post.published ? '' : ' card--draft'}`}
+      className="card fade-up"
       style={{ animationDelay: `${Math.min(index * 0.04, 0.24)}s` }}
       onClick={(event) => {
         if (event.target.closest('button, a')) return
@@ -46,22 +46,21 @@ export default function PostCard({
       }}
     >
       <div className="card__head">
-        <Avatar email={author} size={38} />
+        <Avatar email={author} size={36} />
         <div className="card__who">
           <span className="card__name">{displayName(author)}</span>
           <span className="card__meta">
             <time title={new Date(post.created_at).toLocaleString()}>
               {timeAgo(post.created_at)}
             </time>
-            <span aria-hidden="true">·</span>
-            <span>{readTime(post)}</span>
+            {!post.published && isOwner && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="card__draft">Draft</span>
+              </>
+            )}
           </span>
         </div>
-
-        <span className={`badge${post.published ? ' badge--live' : ' badge--draft'}`}>
-          <span className="badge__dot" />
-          {post.published ? 'Published' : 'Draft'}
-        </span>
       </div>
 
       <h2 className="card__title">
@@ -178,10 +177,6 @@ export default function PostCard({
             </>
           )}
         </div>
-
-        <span className="card__time" title={new Date(post.created_at).toLocaleString()}>
-          {timeAgo(post.created_at)}
-        </span>
       </div>
     </article>
   )

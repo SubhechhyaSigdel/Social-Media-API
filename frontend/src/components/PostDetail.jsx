@@ -15,7 +15,7 @@ export default function PostDetail({ post, isOwner, onClose, onEdit, onShare, li
   const [error, setError] = useState('')
   const closeRef = useRef(null)
 
-  /* Let the feed know a thread changed so card badges stay in sync. */
+  /* Let the feed know a thread changed so card comment counts stay in sync. */
   useEffect(() => {
     onCommentsChange?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -116,10 +116,6 @@ export default function PostDetail({ post, isOwner, onClose, onEdit, onShare, li
 
         <article className="reader__body">
           <div className="reader__head">
-            <span className={`badge${post.published ? ' badge--live' : ' badge--draft'}`}>
-              <span className="badge__dot" />
-              {post.published ? 'Published' : 'Draft'}
-            </span>
             <h1>{post.title}</h1>
             <div className="reader__byline">
               <Avatar email={author} size={40} />
