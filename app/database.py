@@ -1,10 +1,8 @@
 from typing import Annotated
-from fastapi import Depends, APIRouter
+from fastapi import Depends
 from sqlmodel import SQLModel, Session, create_engine
 
 from .config import settings
-
-router = APIRouter()
 
 DATABASE_URL = settings.database_url
 
@@ -18,8 +16,4 @@ SessionLocal = Annotated[Session, Depends(getSession)]
 
 def create_db_and_tables():
     SQLModel.metadata.create_all(engine)
-
-@router.on_event("startup")
-def on_startup():
-    create_db_and_tables()
 
