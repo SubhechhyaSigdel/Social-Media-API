@@ -1,7 +1,7 @@
 from typing import List, Optional
-from fastapi import FastAPI, APIRouter, Response,HTTPException, status, Depends
+from fastapi import APIRouter, Query, Response, HTTPException, status, Depends
 from sqlmodel import select
-from .. import database, models, utils, oauth2
+from .. import database, models, oauth2
 
 
 router = APIRouter(
@@ -10,8 +10,15 @@ router = APIRouter(
 )
 
 @router.get("/", response_model=List[models.PostResponse])
-def getPosts(db: database.SessionLocal, current_user = Depends(oauth2.get_current_user), limit : int = 10, skip : int = 0, search: Optional[str] = ""): # type: ignore
-    posts = db.exec(select(models.Post).where(models.Post.title.contains(search)).limit(limit).offset(skip)).all()
+def getPosts(db: database.SessionLocal, current_user = Depends(oauth2.get_current_user), limit: int = Query(10, ge=1, le=100), skip: int = Query(0, ge=0), search: Optional[str] = ""): # type: ignore
+    statement = (
+        select(models.Post)
+        .where(models.Post.title.contains(search))
+        .order_by(models.Post.created_at.desc())
+        .limit(limit)
+        .offset(skip)
+    )
+    posts = db.exec(statement).all()
     return posts
 
 @router.get("/{id}", response_model=models.PostResponse)

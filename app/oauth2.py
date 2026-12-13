@@ -1,5 +1,5 @@
 from jose import JWTError, jwt
-from datetime import datetime,timedelta
+from datetime import datetime, timedelta, timezone
 from . import models,database
 from .config import settings
 from fastapi import Depends, HTTPException, status
@@ -14,7 +14,7 @@ EXPIRATION_TIME = settings.expiration_time
 
 def create_access_token(data: dict):
     to_encode = data.copy()
-    expire = datetime.now() + timedelta(minutes = EXPIRATION_TIME)
+    expire = datetime.now(timezone.utc) + timedelta(minutes = EXPIRATION_TIME)
     to_encode.update({"exp": expire})
 
     encode_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm = ALGORITHM)
@@ -41,5 +41,8 @@ def get_current_user(db:database.SessionLocal, token=Depends(OAuth2_scheme)): # 
     verify = verify_token(token, credentials_exception)
 
     user = db.get(models.User,verify.id)  #jasko token ho usko data fetch garni
+
+    if user is None:
+        raise credentials_exception
 
     return user

@@ -16,3 +16,18 @@ class Settings:
 
 
 settings = Settings()
+
+_missing = [
+    name
+    for name, value in (
+        ("DATABASE_URL", settings.database_url),
+        ("SECRET_KEY", settings.secret_key),
+    )
+    if not value
+]
+if _missing:
+    raise RuntimeError(
+        f"Missing required environment variable(s): {', '.join(_missing)}. "
+        "Set them in your shell or the project .env file."
+    )
+del _missing
