@@ -13,6 +13,14 @@ class Settings:
     secret_key: str = os.getenv("SECRET_KEY", "")
     algorithm: str = os.getenv("ALGORITHM", "HS256")
     expiration_time: int = int(os.getenv("EXPIRATION_TIME", "30"))
+    # Comma-separated list of browser origins allowed to call the API.
+    frontend_origins: list[str] = [
+        origin.strip()
+        for origin in os.getenv(
+            "FRONTEND_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+        ).split(",")
+        if origin.strip()
+    ]
 
 
 settings = Settings()
