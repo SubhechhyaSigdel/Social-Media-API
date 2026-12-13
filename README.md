@@ -32,7 +32,7 @@ Open <http://localhost:5173>. API docs live at <http://localhost:8000/docs>.
 | ------ | ---------------- | ---- | ------------------------------ |
 | POST   | `/register`      | —    | `{email, password}` → user     |
 | POST   | `/login`         | —    | form `username`/`password` → JWT |
-| GET    | `/posts/`        | ✔    | `?limit&skip&search`           |
+| GET    | `/posts/`        | ✔    | `?limit(1–100)&skip&search`, newest first |
 | GET    | `/posts/{id}`    | ✔    |                                |
 | POST   | `/posts/`        | ✔    | `{title, content, published}`  |
 | PUT    | `/posts/{id}`    | ✔    | owner only                     |
@@ -41,8 +41,15 @@ Open <http://localhost:5173>. API docs live at <http://localhost:8000/docs>.
 ## Features
 
 - Sign in / create account with validation and inline errors
-- Feed with debounced live search, loading skeletons, empty states
+- Minimal centered feed (850px) with debounced live search, loading skeletons, empty states
 - Create, edit, and delete posts (delete needs a second click to confirm)
-- Published / draft badges, relative timestamps, owner-only controls
+- Drafts are private to their author; like/bookmark/comment/share actions
 - Toast notifications, auto-logout on expired token (30 min)
-- Responsive layout, keyboard accessible (Esc closes dialogs), reduced-motion support
+- Responsive layout, focus-trapped dialogs (Esc closes), reduced-motion support
+
+## Tests & lint
+
+```bash
+./venv/bin/python -m pytest tests -q   # backend API tests (in-memory SQLite)
+cd frontend && npm run lint            # ESLint
+```

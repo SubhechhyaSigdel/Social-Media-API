@@ -150,6 +150,10 @@ export function firstName(email = '') {
  * Topic tags. The API has no tags field, so tags are derived from the real
  * post text: explicit #hashtags win, otherwise the title's key words are used.
  */
+/**
+ * Topic tags: explicit #hashtags from the post text only.
+ * (Title keywords were tried before and just added noise like #post.)
+ */
 export function tagsFor(post, max = 3) {
   const text = `${post.title} ${post.content}`
   const hashes = [
@@ -157,21 +161,7 @@ export function tagsFor(post, max = 3) {
       (text.match(/#[\p{L}\p{N}_]{2,}/gu) || []).map((tag) => tag.slice(1)),
     ),
   ]
-  if (hashes.length > 0) return hashes.slice(0, max)
-
-  const stop = new Set([
-    'the', 'and', 'for', 'you', 'your', 'that', 'this', 'with', 'have', 'from',
-    'they', 'what', 'when', 'were', 'been', 'will', 'would', 'there', 'their',
-    'about', 'into', 'just', 'like', 'some', 'more', 'them', 'then', 'than',
-    'here', 'very', 'after', 'before', 'over', 'under', 'hello', 'hey', 'content',
-  ])
-  const words = post.title
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .split(/\s+/)
-    .filter((word) => word.length > 2 && !stop.has(word))
-
-  return [...new Set(words)].slice(0, max)
+  return hashes.slice(0, max)
 }
 
 /** Rough reading time derived from real content length. */
